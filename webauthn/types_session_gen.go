@@ -528,6 +528,15 @@ func (z *SessionData) UnmarshalMsg(bts []byte) (o []byte, err error) {
 				err = msgp.WrapError(err, "AllowedCredentialIDs")
 				return
 			}
+			if int(zb0002) > len(bts) {
+				// Every element needs at least one byte on the wire (a
+				// msgpack bin/array header), so a declared count larger
+				// than the bytes remaining in the message cannot be
+				// legitimate; reject it instead of allocating a slice
+				// sized directly from untrusted input.
+				err = msgp.WrapError(msgp.ErrShortBytes, "AllowedCredentialIDs")
+				return
+			}
 			if cap(z.AllowedCredentialIDs) >= int(zb0002) {
 				z.AllowedCredentialIDs = (z.AllowedCredentialIDs)[:zb0002]
 			} else {
@@ -569,6 +578,10 @@ func (z *SessionData) UnmarshalMsg(bts []byte) (o []byte, err error) {
 			zb0004, bts, err = msgp.ReadArrayHeaderBytes(bts)
 			if err != nil {
 				err = msgp.WrapError(err, "CredParams")
+				return
+			}
+			if int(zb0004) > len(bts) {
+				err = msgp.WrapError(msgp.ErrShortBytes, "CredParams")
 				return
 			}
 			if cap(z.CredParams) >= int(zb0004) {
@@ -1171,6 +1184,10 @@ func (z *sessionExtensions) UnmarshalMsg(bts []byte) (o []byte, err error) {
 			zb0002, bts, err = msgp.ReadArrayHeaderBytes(bts)
 			if err != nil {
 				err = msgp.WrapError(err, "Requested")
+				return
+			}
+			if int(zb0002) > len(bts) {
+				err = msgp.WrapError(msgp.ErrShortBytes, "Requested")
 				return
 			}
 			if cap(z.Requested) >= int(zb0002) {
